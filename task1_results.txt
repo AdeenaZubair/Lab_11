@@ -1,0 +1,64 @@
+CS-402L Data Science Lab 11
+Deployment & LLM-Assisted Workflow
+
+1. DATASET AND EDA
+Dataset rows before cleaning: 4521
+Missing values:
+age        0
+balance    0
+y          0
+Zero balances: 357
+
+Independent verification:
+Missing balance check: 0
+Zero balance check: 357
+Both independent checks match the suggested pandas checks: YES
+
+2. LLM-ASSISTED CHECK
+Prompt:
+I have a pandas DataFrame named df with columns age, balance (in euros), and y (yes/no). Give simple pandas code to count missing values in these columns and count zero balances. Should I remove zero balances? Explain your cleaning advice in two sentences.
+
+Suggestion reviewed:
+Use df[columns].isna().sum() to count missing values and (df["balance"] == 0).sum() to count zero balances. Keep zero balances because zero can be a valid account balance; drop only rows missing required values.
+
+Verification and cleaning decision:
+The missing-balance count was independently checked using len(df_raw) - df_raw["balance"].count().
+The zero-balance count was independently checked using len(df_raw[df_raw["balance"] == 0]).
+The two pairs of counts matched. Zero balances were kept because zero is a possible genuine account balance. Only rows missing required values were removed.
+
+Rows after cleaning: 4521
+Training rows: 3616
+Testing rows: 905
+Test accuracy: 0.885
+
+3. MODEL
+Algorithm: Logistic Regression
+Features: age, balance
+Target: y (no = 0, yes = 1)
+Pipeline: StandardScaler followed by LogisticRegression(max_iter=1000)
+Saved model file: logistic_model.joblib
+Saved model exists: True
+Saved model loaded again successfully: YES
+
+4. STREAMLIT TEST CASES
+Test 1: Age = 35, Balance = 1000
+Prediction: No
+Probability of subscription (Yes): 10.62%
+
+Test 2: Age = 50, Balance = 0
+Prediction: No
+Probability of subscription (Yes): 12.32%
+
+5. REFLECTION QUESTIONS
+Q1. Why do we save the fitted pipeline instead of only the logistic regression classifier?
+Answer: We save the complete pipeline because it includes both the fitted StandardScaler and Logistic Regression model. This ensures new inputs are scaled in the same way as the training data.
+
+Q2. What does the subscription probability in the Streamlit app represent?
+Answer: It is the model's estimated probability that the customer belongs to class 1, meaning the customer subscribes to a term deposit. It is not a guarantee.
+
+Q3. How did you verify the LLM's suggestion, and why should zero balances not be removed automatically?
+Answer: I compared the missing-balance and zero-balance counts with independent pandas checks on the actual dataset. Zero balances can be genuine, so I kept them and removed only rows with missing required values.
+
+6. SCREENSHOT CHECKLIST
+prediction1.png: False
+prediction2.png: False
